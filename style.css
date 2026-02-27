@@ -1,0 +1,208 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  background: #0A0A0A;
+}
+
+/* ── Page ─────────────────────────────────────────────────────────── */
+
+.page {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0A0A0A;
+}
+
+/* ── Grid — full-screen tile canvas ──────────────────────────────── */
+
+#grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* columns + row-height set by JS */
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* ── Tiles ────────────────────────────────────────────────────────── */
+
+.tile {
+  position: relative;
+  background: #0A0A0A;
+  overflow: hidden;
+  cursor: cell;
+  touch-action: manipulation;
+}
+
+.tile:not(.revealed):hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tile.revealed {
+  cursor: default;
+  animation: tileReveal 0.55s ease forwards;
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Red tint overlay */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(242, 59, 59, 0.72);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.tile.revealed::after       { opacity: 1; }
+.tile.revealed:hover::after { opacity: 0.12; }
+
+@keyframes tileReveal {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+/* ── Nav — top-left label ─────────────────────────────────────────── */
+
+.nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(40px, 5.5vh, 56px);
+  padding: 0 clamp(16px, 2.5vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Halfre', 'Raleway', -apple-system, sans-serif;
+  font-size: clamp(9px, 0.9vw, 11px);
+  font-weight: 700;
+  color: #F23B3B;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* ── Hero — large title, vertically centred, left-anchored ───────── */
+
+.hero {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  isolation: isolate;
+  animation: heroIn 0.7s ease 1s both;
+}
+
+.title {
+  font-family: 'Halfre', 'Raleway', -apple-system, sans-serif;
+  font-size: clamp(44px, 8.5vw, 128px);
+  font-weight: 800;
+  color: #F23B3B;
+  letter-spacing: -0.04em;
+  line-height: 0.90;
+}
+
+.subtitle {
+  font-family: 'Halfre', 'Raleway', -apple-system, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #F23B3B;
+  background: transparent;
+  padding: 8px 20px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 2vh;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  visibility: hidden;
+  transition: visibility 0s, opacity 0.7s ease;
+  opacity: 0;
+}
+
+.subtitle.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ── Intro layer — sits above grid, below hero ───────────────────── */
+
+#intro-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Intro images — load-sequence overlays ───────────────────────── */
+
+.intro-img {
+  position: absolute;
+  width: clamp(140px, 22vw, 300px);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.intro-img.visible { opacity: 1; }
+
+/* Per-image positions — pure CSS, never touched by JS */
+.intro-img:nth-child(1) { top: 10%;    right: 10%;              }
+.intro-img:nth-child(2) { top: 45%;    left: 50%;   transform: translateX(-50%); }
+.intro-img:nth-child(3) { bottom: 25%; left: 10%;               }
+
+.intro-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+/* same red tint as revealed grid tiles */
+.intro-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(242, 59, 59, 0.72);
+  opacity: 1;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes heroIn {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 1.5vh)); }
+  to   { opacity: 1; transform: translate(-50%, -50%);               }
+}
