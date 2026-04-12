@@ -226,3 +226,9 @@ html, body {
   transform: translate(-50%, -50%);
   transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease;
 }
+
+@media (hover: none) {
+  #cursor { display: none; }
+  * { cursor: auto; }
+  .tile { cursor: pointer; }
+}

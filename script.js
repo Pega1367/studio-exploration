@@ -25,6 +25,7 @@ function nextPhotoUrl() {
 }
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const isTouchDevice = () => window.matchMedia('(hover: none)').matches;
 
 // ── State ─────────────────────────────────────────────────────────────
 
@@ -126,12 +127,18 @@ function introSequence() {
   setTimeout(() => subtitle.classList.add('visible'), fadeOutAt + 650 + 300);
 }
 
-// ── Click to reveal ───────────────────────────────────────────────────
+// ── Click / touch to reveal ───────────────────────────────────────────
 
 grid.addEventListener('click', e => {
   const tile = e.target.closest('.tile');
   if (tile) revealTile(tile);
 });
+
+// Prevent touchend from also firing click (double-reveal) on touch devices
+grid.addEventListener('touchend', e => {
+  const tile = e.target.closest('.tile');
+  if (tile) { e.preventDefault(); revealTile(tile); }
+}, { passive: false });
 
 // ── Resize — rebuild grid only, leave intro/subtitle state alone ──────
 
@@ -153,6 +160,10 @@ document.addEventListener('mouseenter', () => cursor.style.opacity = '1');
 document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
 
 // ── Init ──────────────────────────────────────────────────────────────
+
+subtitle.textContent = isTouchDevice()
+  ? 'Tap to uncover Iran\'s beauty'
+  : 'Click to uncover Iran\'s beauty';
 
 buildGrid();
 introSequence();
