@@ -40,18 +40,17 @@ html, body {
   position: relative;
   background: transparent;
   overflow: hidden;
-  cursor: cell;
+  cursor: none;
   touch-action: manipulation;
 }
 
 .tile:not(.revealed):hover {
   background: rgba(242, 59, 59, 0.12);
-  cursor: cell;
 }
 
 
 .tile.revealed {
-  cursor: default;
+  cursor: none;
   animation: tileReveal 0.55s ease forwards;
 }
 
