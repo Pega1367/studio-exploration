@@ -1,14 +1,40 @@
+const iranPhotos = [
+  'LPo30vLe9DQ', 'zFSUhqGual8', 'fVdQ8UHERzk', 'VMkGvOogLYg',
+  'L45JVcMegCg', 'DUWnANsBhGo', 'dWGJEgG8nX0', 'B8pEt0caJ6w',
+  'rSWgHvCzyeA', 'BRVpzGwNzzI', 'xLTbaVPHs3Q', 'WP0kIfxhdw4',
+  'OCe-rQtqbOs', 'eSOST-WeOqo', 'eXrNoft3Hhs', 'a1b5GcNrRLE',
+  'PL8aEEmgSFg', 'cO1t2rQ6wMU', 'kbZ6PxpSbgE', 'kVACg-kVKA0',
+  '9wRvpImyBL4', 'dw_Gd-PSczk', '7NMwJHRXvus', 'TQFATBuU1eM',
+  'ZLhl2S271Mw', 'Z4YEWYlD-tY', 'JnSMS6M4IE4', 'sIK7RfwsDzQ',
+  'dtcQi829xq4', '5xQhD1vOvHM', 'rezgH0V3fZc', 'TaaDqw1xN7Y',
+  'MTjmx6UKkuc', 'dDHSvy1ACY8'
+];
+
+// Fisher-Yates shuffle
+for (let i = iranPhotos.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [iranPhotos[i], iranPhotos[j]] = [iranPhotos[j], iranPhotos[i]];
+}
+
+let photoCounter = 0;
+
+function nextPhotoUrl() {
+  const id = iranPhotos[photoCounter % iranPhotos.length];
+  photoCounter++;
+  return `https://unsplash.com/photos/${id}/download?force=true&w=800`;
+}
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-let seedCounter = 1;
+// ── State ─────────────────────────────────────────────────────────────
+
 let tiles = [];
 let introHasRun = false;
 const revealedCache = new Map(); // tile index → cached image src url
 
-const grid        = document.getElementById('grid');
-const introLayer  = document.getElementById('intro-layer');
-const subtitle    = document.getElementById('subtitle');
-console.log('subtitle element:', subtitle);
+const grid       = document.getElementById('grid');
+const introLayer = document.getElementById('intro-layer');
+const subtitle   = document.getElementById('subtitle');
 
 // ── Grid builder ──────────────────────────────────────────────────────
 
@@ -42,6 +68,7 @@ function buildGrid() {
 
 function applyReveal(tile, url) {
   tile.classList.add('revealed');
+  tile.classList.remove('pending');
   const img = document.createElement('img');
   img.src = url;
   img.alt = '';
@@ -50,10 +77,13 @@ function applyReveal(tile, url) {
 
 function revealTile(tile) {
   if (tile.classList.contains('revealed')) return;
+  if (tile.classList.contains('pending')) return;
+  tile.classList.add('pending');
+
   const idx = tiles.indexOf(tile);
-  const w   = Math.round(tile.offsetWidth)  || 200;
-  const h   = Math.round(tile.offsetHeight) || 200;
-  const url = `https://picsum.photos/seed/${seedCounter++}/${w}/${h}`;
+  const url = nextPhotoUrl();
+
+  if (!tile.isConnected) return;
   revealedCache.set(idx, url);
   applyReveal(tile, url);
 }
@@ -64,17 +94,16 @@ function introSequence() {
   if (introHasRun) return;
   introHasRun = true;
 
-  const vw   = window.innerWidth;
-  const imgW = Math.round(clamp(vw * 0.22, 140, 300));
-  const imgH = Math.round(imgW * 2 / 3);
+  // Pull 3 images from the shuffled array
+  const urls = [nextPhotoUrl(), nextPhotoUrl(), nextPhotoUrl()];
 
   // Positions are defined entirely in CSS via nth-child — no inline styles here
-  const elems = [0, 1, 2].map(() => {
+  const elems = urls.map(url => {
     const wrap = document.createElement('div');
     wrap.className = 'intro-img';
 
     const img = document.createElement('img');
-    img.src = `https://picsum.photos/seed/${seedCounter++}/${imgW}/${imgH}`;
+    img.src = url;
     img.alt = '';
     wrap.appendChild(img);
     introLayer.appendChild(wrap);
@@ -111,6 +140,17 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(buildGrid, 150);
 });
+
+// ── Custom cursor ─────────────────────────────────────────────────────
+
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+document.addEventListener('mouseenter', () => cursor.style.opacity = '1');
+document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
 
 // ── Init ──────────────────────────────────────────────────────────────
 
